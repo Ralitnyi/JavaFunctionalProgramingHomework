@@ -1,6 +1,9 @@
 package com.neoversity;
 
 import java.util.*;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.*;
 
 public class Assignments {
@@ -13,7 +16,10 @@ public class Assignments {
      * @return String
      */
     public static String task1(List<String> names) {
-        return null;
+        return IntStream.range(0, names.size()).
+                filter(i -> i % 2 != 0).
+                mapToObj(i -> i + ". " + names.get(i)).
+                collect(Collectors.joining(", "));
     }
 
     /**
@@ -24,7 +30,10 @@ public class Assignments {
      * @return список рядків у верхньому регістрі, відсортованих за спаданням
      */
     public static List<String> task2(List<String> items) {
-        return null;
+        return items.stream().
+                map(String::toUpperCase).
+                sorted((a, b) -> b.compareTo(a)).
+                toList();
     }
 
     /**
@@ -36,7 +45,12 @@ public class Assignments {
      * @return рядок з відсортованими числами, розділеними комами
      */
     public static String task3(String[] array) {
-        return null;
+        return Arrays.stream(array).
+                map(str -> str.split(", ")).
+                flatMapToInt(arr -> Arrays.stream(arr).mapToInt(Integer::valueOf)).
+                sorted().
+                mapToObj(String::valueOf).
+                collect(Collectors.joining(", "));
     }
 
     /**
@@ -52,7 +66,7 @@ public class Assignments {
      * @return безкінечний стрім випадкових чисел
      */
     public static Stream<Long> task4(long a, long c, long m, long seed) {
-        return null;
+        return Stream.iterate(seed, aLong -> (a * aLong + c) % m);
     }
 
     /**
@@ -66,6 +80,40 @@ public class Assignments {
      * @return чергований стрім
      */
     public static <T> Stream<T> task5(Stream<T> first, Stream<T> second) {
-        return null;
+        Iterator<T> firstIterator = first.iterator();
+        Iterator<T> secondIterator = second.iterator();
+
+        Iterator<T> zippedIterator = new Iterator<T>() {
+            private boolean takeFromFirst = true;
+            private boolean hasUnpairedElement = false;
+
+            @Override
+            public boolean hasNext() {
+                if (hasUnpairedElement) {
+                    return true;
+                }
+                return firstIterator.hasNext() && secondIterator.hasNext();
+            }
+
+            @Override
+            public T next() {
+                if (takeFromFirst) {
+                    T result = firstIterator.next();
+                    takeFromFirst = false;
+                    hasUnpairedElement = true;
+                    return result;
+                } else {
+                    T result = secondIterator.next();
+                    takeFromFirst = true;
+                    hasUnpairedElement = false;
+                    return result;
+                }
+            }
+        };
+
+        return StreamSupport.stream(
+                Spliterators.spliteratorUnknownSize(zippedIterator, 0),
+                false
+        );
     }
 }
